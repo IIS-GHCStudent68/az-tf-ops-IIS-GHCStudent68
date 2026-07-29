@@ -1,4 +1,5 @@
 
+
 resource "azurerm_resource_group" "orders" {
   name     = "rg-summit-orders-dev"
   location = "eastus"
@@ -10,7 +11,6 @@ resource "azurerm_resource_group" "orders" {
     managed_by  = "terraform"
   }
 }
-
 
 resource "azurerm_network_security_group" "orders" {
   name                = "nsg-summit-orders-dev"
@@ -34,8 +34,6 @@ resource "azurerm_network_security_rule" "ssh" {
   source_address_prefix      = var.allowed_ssh_source
   destination_address_prefix = "*"
 }
-
-
 
 resource "azurerm_subnet_network_security_group_association" "app" {
   subnet_id                 = azurerm_subnet.app.id
@@ -66,7 +64,6 @@ resource "azurerm_network_interface" "app" {
 
   tags = azurerm_resource_group.orders.tags
 }
-
 
 resource "azurerm_linux_virtual_machine" "app" {
   name                = "vm-summit-orders-dev"
