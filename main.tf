@@ -10,3 +10,9 @@ resource "azurerm_resource_group" "orders" {
     managed_by  = "terraform"
   }
 }
+
+
+
+
+
+
