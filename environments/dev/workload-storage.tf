@@ -1,19 +1,18 @@
 resource "azurerm_storage_account" "orders" {
-  # CHANGE THIS: replace <suffix> with your 4-character student suffix.
-  # Storage account names are globally unique across all of Azure,
-  # 3-24 characters, lowercase letters and digits only. No hyphens.
-  name                     = "stsummitordersdevjay4"
+  name                     = local.storage_account_name
   resource_group_name      = azurerm_resource_group.orders.name
   location                 = azurerm_resource_group.orders.location
   account_tier             = "Standard"
-  account_replication_type = "LRS"
+  account_replication_type = local.storage_replication_type
   min_tls_version          = "TLS1_2"
-
-  tags = azurerm_resource_group.orders.tags
+  tags                     = local.tags
 }
 
-resource "azurerm_storage_container" "orders_data" {
-  name                  = "orders-data"
+# One block, however many containers the variable lists.
+resource "azurerm_storage_container" "this" {
+  for_each = var.storage_containers
+
+  name                  = each.key
   storage_account_id    = azurerm_storage_account.orders.id
-  container_access_type = "private"
+  container_access_type = each.value.access_type
 }

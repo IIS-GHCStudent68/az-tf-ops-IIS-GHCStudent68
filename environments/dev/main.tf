@@ -1,23 +1,15 @@
 
-
 resource "azurerm_resource_group" "orders" {
-  name     = "rg-summit-orders-dev"
-  location = "eastus"
-
-  tags = {
-    environment = "dev"
-    solution    = "orders"
-    owner       = "ops-team"
-    managed_by  = "terraform"
-  }
+  name     = "rg-${local.name_prefix}"
+  location = var.location
+  tags     = local.tags
 }
 
 resource "azurerm_network_security_group" "orders" {
-  name                = "nsg-summit-orders-dev"
+  name                = "nsg-${local.name_prefix}"
   resource_group_name = azurerm_resource_group.orders.name
   location            = azurerm_resource_group.orders.location
-
-  tags = azurerm_resource_group.orders.tags
+  tags                = local.tags
 }
 
 resource "azurerm_network_security_rule" "ssh" {
@@ -41,17 +33,16 @@ resource "azurerm_subnet_network_security_group_association" "app" {
 }
 
 resource "azurerm_public_ip" "app" {
-  name                = "pip-summit-orders-dev"
+  name                = "pip-${local.name_prefix}"
   resource_group_name = azurerm_resource_group.orders.name
   location            = azurerm_resource_group.orders.location
   allocation_method   = "Static"
   sku                 = "Standard"
-
-  tags = azurerm_resource_group.orders.tags
+  tags                = local.tags
 }
 
 resource "azurerm_network_interface" "app" {
-  name                = "nic-summit-orders-dev"
+  name                = "nic-${local.name_prefix}"
   resource_group_name = azurerm_resource_group.orders.name
   location            = azurerm_resource_group.orders.location
 
@@ -62,22 +53,20 @@ resource "azurerm_network_interface" "app" {
     public_ip_address_id          = azurerm_public_ip.app.id
   }
 
-  tags = azurerm_resource_group.orders.tags
+  tags = local.tags
 }
 
 resource "azurerm_linux_virtual_machine" "app" {
-  name                = "vm-summit-orders-dev"
+  name                = "vm-${local.name_prefix}"
   resource_group_name = azurerm_resource_group.orders.name
   location            = azurerm_resource_group.orders.location
-  size                = "Standard_F1als_v7"
+  size                = var.vm_size
 
-  admin_username                  = "azureuser"
+  admin_username                  = var.vm_admin_username
   admin_password                  = var.vm_admin_password
   disable_password_authentication = false
 
-  network_interface_ids = [
-    azurerm_network_interface.app.id,
-  ]
+  network_interface_ids = [azurerm_network_interface.app.id]
 
   os_disk {
     caching              = "ReadWrite"
@@ -91,5 +80,6 @@ resource "azurerm_linux_virtual_machine" "app" {
     version   = "latest"
   }
 
-  tags = azurerm_resource_group.orders.tags
+  # merge() adds a role tag on top of the standard set, without redefining it.
+  tags = merge(local.tags, { role = "app-server" })
 }
